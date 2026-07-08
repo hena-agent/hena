@@ -87,6 +87,21 @@
   },
   "overrides": [
     {
+      // Biome's type inference cannot resolve the AI SDK's `TextStreamPart`
+      // generic union and falsely reports every switch case as unreachable.
+      "includes": [
+        "packages/loop/src/events/normalize.ts",
+        "packages/loop/src/events/normalize-parts.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnnecessaryConditions": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts"],
       "linter": {
         "rules": {

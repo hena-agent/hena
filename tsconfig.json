@@ -5,6 +5,7 @@
     { "path": "./packages/client" },
     { "path": "./packages/core" },
     { "path": "./packages/extensions" },
+    { "path": "./packages/loop" },
     { "path": "./packages/hena" },
     { "path": "./packages/web-ui" }
   ]

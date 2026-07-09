@@ -1,3 +1,12 @@
+/** Collects an async iterable into an array. */
+export async function collect<T>(items: AsyncIterable<T>): Promise<T[]> {
+  const all: T[] = [];
+  for await (const item of items) {
+    all.push(item);
+  }
+  return all;
+}
+
 /** A manually-driven ReadableStream that stays open until closed or errored. */
 export function createPushableStream<T>(): {
   stream: ReadableStream<T>;

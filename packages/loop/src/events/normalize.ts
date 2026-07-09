@@ -6,7 +6,7 @@ import { normalizeToolPart } from "./normalize-parts";
 /**
  * Maps an AI SDK `fullStream` part onto Hena's loop event vocabulary.
  * Returns `undefined` for parts that have no loop-level representation.
- * Stateful parts (`abort`) are handled by the pump, not here.
+ * Terminal parts (`finish`, `abort`) are handled by the pump, not here.
  */
 export function normalizePart<TOOLS extends ToolSet>(
   part: TextStreamPart<TOOLS>,
@@ -23,13 +23,6 @@ export function normalizePart<TOOLS extends ToolSet>(
         stepIndex,
         finishReason: part.finishReason,
         usage: part.usage,
-      };
-    case "finish":
-      return {
-        type: "run-finish",
-        status: part.finishReason === "error" ? "error" : "completed",
-        finishReason: part.finishReason,
-        usage: part.totalUsage,
       };
     case "error":
       return { type: "error", error: part.error };

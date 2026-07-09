@@ -58,7 +58,7 @@ async function executeRun<TOOLS extends ToolSet>(
     await pumpStream(streamResult.stream, state, channel.emit);
   } catch (error) {
     channel.emit({ type: "error", error });
-    throw error;
+    state.status = "error";
   } finally {
     channel.end();
   }

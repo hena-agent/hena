@@ -34,7 +34,10 @@ export interface LoopRunOptions {
 export interface LoopRun<TOOLS extends ToolSet = ToolSet> {
   /** Normalized loop events; single-consumer. */
   readonly events: AsyncIterableStream<LoopEvent>;
-  /** Resolves when the run ends (including aborted runs). */
+  /**
+   * Resolves when the run ends (including aborted and failed runs); never
+   * rejects. Failures surface as an `error` event and `status: "error"`.
+   */
   readonly result: Promise<LoopResult<TOOLS>>;
   /** Queues a message for injection at the next step boundary. */
   steer(message: ModelMessage): void;

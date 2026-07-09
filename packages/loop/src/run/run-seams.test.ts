@@ -1,46 +1,15 @@
 import type { LanguageModelMiddleware, StepResult, ToolSet } from "ai";
-import { isStepCount, jsonSchema, tool } from "ai";
+import { isStepCount } from "ai";
 import { assert, it } from "vitest";
+import { toolLoopFixture, userMessages } from "../test-support/fixtures";
 import { scriptedModel } from "../test-support/mock-model";
 import {
   finishChunk,
   streamStartChunk,
   textChunks,
-  toolCallChunk,
   v3Usage,
 } from "../test-support/parts";
 import { runLoop } from "./run";
-
-const userMessages = [{ role: "user", content: "hi" } as const];
-
-function toolLoopFixture(): {
-  model: ReturnType<typeof scriptedModel>;
-  tools: ToolSet;
-} {
-  const model = scriptedModel([
-    [
-      streamStartChunk(),
-      toolCallChunk("call-1", "echo", { value: "hi" }),
-      finishChunk("tool-calls", v3Usage(5, 2)),
-    ],
-    [
-      streamStartChunk(),
-      ...textChunks("t1", ["done"]),
-      finishChunk("stop", v3Usage(9, 4)),
-    ],
-  ]);
-  const tools: ToolSet = {
-    echo: tool({
-      inputSchema: jsonSchema<{ value: string }>({
-        type: "object",
-        properties: { value: { type: "string" } },
-        required: ["value"],
-      }),
-      execute: ({ value }) => ({ echoed: value }),
-    }),
-  };
-  return { model, tools };
-}
 
 function temperatureMiddleware(temperature: number): LanguageModelMiddleware {
   return {
@@ -154,21 +123,4 @@ it("applies an array of middlewares in order", async () => {
   await run.result;
 
   assert.strictEqual(model.doStreamCalls[0]?.temperature, 0.9);
-});
-
-it("rejects middleware combined with an unresolved model id string", async () => {
-  const middleware = temperatureMiddleware(0.5);
-
-  const run = runLoop(
-    { model: "provider/some-model", middleware },
-    { messages: userMessages },
-  );
-
-  await run.result.then(
-    () => assert.fail("expected the run result to reject"),
-    (error: unknown) => {
-      assert.ok(error instanceof TypeError);
-      assert.match(error.message, /resolved model instance/);
-    },
-  );
 });

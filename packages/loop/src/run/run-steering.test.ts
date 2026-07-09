@@ -1,19 +1,8 @@
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
-import type { ToolSet } from "ai";
-import { jsonSchema, tool } from "ai";
 import { assert, it } from "vitest";
-import { scriptedModel } from "../test-support/mock-model";
-import {
-  finishChunk,
-  streamStartChunk,
-  textChunks,
-  toolCallChunk,
-  v3Usage,
-} from "../test-support/parts";
+import { toolLoopFixture, userMessages } from "../test-support/fixtures";
 import type { LoopRun } from "./config";
 import { runLoop } from "./run";
-
-const userMessages = [{ role: "user", content: "hi" } as const];
 
 function callHasUserText(
   call: LanguageModelV3CallOptions | undefined,
@@ -25,41 +14,9 @@ function callHasUserText(
   );
 }
 
-function steeringFixture(onToolCall: () => void): {
-  model: ReturnType<typeof scriptedModel>;
-  tools: ToolSet;
-} {
-  const model = scriptedModel([
-    [
-      streamStartChunk(),
-      toolCallChunk("call-1", "echo", { value: "hi" }),
-      finishChunk("tool-calls", v3Usage(5, 2)),
-    ],
-    [
-      streamStartChunk(),
-      ...textChunks("t1", ["done"]),
-      finishChunk("stop", v3Usage(9, 4)),
-    ],
-  ]);
-  const tools = {
-    echo: tool({
-      inputSchema: jsonSchema<{ value: string }>({
-        type: "object",
-        properties: { value: { type: "string" } },
-        required: ["value"],
-      }),
-      execute: ({ value }) => {
-        onToolCall();
-        return { echoed: value };
-      },
-    }),
-  };
-  return { model, tools };
-}
-
 it("injects steered messages at the next step boundary", async () => {
   let run: LoopRun | undefined;
-  const { model, tools } = steeringFixture(() => {
+  const { model, tools } = toolLoopFixture(() => {
     run?.steer({ role: "user", content: "change course" });
   });
 
@@ -79,7 +36,7 @@ it("injects steered messages at the next step boundary", async () => {
 
 it("merges steered messages with a user prepareStep result", async () => {
   let run: LoopRun | undefined;
-  const { model, tools } = steeringFixture(() => {
+  const { model, tools } = toolLoopFixture(() => {
     run?.steer({ role: "user", content: "change course" });
   });
 
@@ -105,7 +62,7 @@ it("merges steered messages with a user prepareStep result", async () => {
 
 it("lets a user prepareStep messages override win over steering injection", async () => {
   let run: LoopRun | undefined;
-  const { model, tools } = steeringFixture(() => {
+  const { model, tools } = toolLoopFixture(() => {
     run?.steer({ role: "user", content: "change course" });
   });
 

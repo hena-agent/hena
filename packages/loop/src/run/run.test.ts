@@ -2,7 +2,7 @@ import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
 import { MockLanguageModelV3 } from "ai/test";
 import { assert, it } from "vitest";
 
-import type { LoopEvent } from "../events/events";
+import { userMessages } from "../test-support/fixtures";
 import { scriptedModel } from "../test-support/mock-model";
 import {
   finishChunk,
@@ -10,16 +10,8 @@ import {
   textChunks,
   v3Usage,
 } from "../test-support/parts";
-import { createPushableStream } from "../test-support/streams";
+import { collect, createPushableStream } from "../test-support/streams";
 import { runLoop } from "./run";
-
-async function collect(events: AsyncIterable<LoopEvent>): Promise<LoopEvent[]> {
-  const all: LoopEvent[] = [];
-  for await (const event of events) {
-    all.push(event);
-  }
-  return all;
-}
 
 it("streams a single-step text run as normalized loop events", async () => {
   const model = scriptedModel([
@@ -38,10 +30,7 @@ it("streams a single-step text run as normalized loop events", async () => {
     ],
   ]);
 
-  const run = runLoop(
-    { model },
-    { messages: [{ role: "user", content: "hi" }] },
-  );
+  const run = runLoop({ model }, { messages: userMessages });
   const events = await collect(run.events);
 
   assert.deepStrictEqual(
@@ -104,10 +93,7 @@ it("resolves the run result for a completed text run", async () => {
     ],
   ]);
 
-  const run = runLoop(
-    { model },
-    { messages: [{ role: "user", content: "hi" }] },
-  );
+  const run = runLoop({ model }, { messages: userMessages });
   const result = await run.result;
 
   assert.strictEqual(result.status, "completed");
@@ -125,10 +111,7 @@ it("keeps the run alive when the events consumer stops early", async () => {
     doStream: { stream: pushable.stream },
   });
 
-  const run = runLoop(
-    { model },
-    { messages: [{ role: "user", content: "hi" }] },
-  );
+  const run = runLoop({ model }, { messages: userMessages });
   pushable.push(streamStartChunk());
   pushable.push({ type: "text-start", id: "t1" });
   pushable.push({ type: "text-delta", id: "t1", delta: "Hel" });

@@ -5,7 +5,7 @@ import type {
   StepResult,
   ToolSet,
 } from "ai";
-import type { LoopRunStatus } from "../events/events";
+import type { LoopEvent, LoopRunStatus } from "../events/events";
 import type { LoopResult } from "./config";
 import { sumUsages } from "./usage";
 
@@ -29,10 +29,32 @@ export function createRunState<TOOLS extends ToolSet>(): RunState<TOOLS> {
 }
 
 /** Usage summed over the steps that completed before the run ended. */
-export function completedStepUsage<TOOLS extends ToolSet>(
+function completedStepUsage<TOOLS extends ToolSet>(
   state: RunState<TOOLS>,
 ): LanguageModelUsage {
   return sumUsages(state.steps.map((step) => step.usage));
+}
+
+/** The run's total usage, falling back to completed-step usage when the
+ * stream ended without reporting a total (e.g. aborted runs). */
+function finalUsage<TOOLS extends ToolSet>(
+  state: RunState<TOOLS>,
+): LanguageModelUsage {
+  return state.totalUsage ?? completedStepUsage(state);
+}
+
+/** Projects the run's terminal `run-finish` event from accumulated state. */
+export function runFinishEvent<TOOLS extends ToolSet>(
+  state: RunState<TOOLS>,
+): LoopEvent {
+  return {
+    type: "run-finish",
+    status: state.status,
+    ...(state.finishReason !== undefined
+      ? { finishReason: state.finishReason }
+      : {}),
+    usage: finalUsage(state),
+  };
 }
 
 function responseMessages<TOOLS extends ToolSet>(
@@ -49,7 +71,7 @@ export function toResult<TOOLS extends ToolSet>(
     ...(state.finishReason !== undefined
       ? { finishReason: state.finishReason }
       : {}),
-    usage: state.totalUsage ?? completedStepUsage(state),
+    usage: finalUsage(state),
     steps: state.steps,
     messages: responseMessages(state.steps),
   };

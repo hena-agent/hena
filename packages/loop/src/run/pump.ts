@@ -3,7 +3,7 @@ import type { TextStreamPart, ToolSet } from "ai";
 import type { LoopEvent } from "../events/events";
 import { normalizePart } from "../events/normalize";
 import type { RunState } from "./state";
-import { completedStepUsage } from "./state";
+import { runFinishEvent } from "./state";
 
 function trackPart<TOOLS extends ToolSet>(
   part: TextStreamPart<TOOLS>,
@@ -24,6 +24,7 @@ function trackPart<TOOLS extends ToolSet>(
 
 /**
  * Consumes the SDK stream, updates run state, and emits normalized events.
+ * Terminal parts (`finish`, `abort`) emit `run-finish` projected from state.
  */
 export async function pumpStream<TOOLS extends ToolSet>(
   stream: AsyncIterable<TextStreamPart<TOOLS>>,
@@ -32,12 +33,8 @@ export async function pumpStream<TOOLS extends ToolSet>(
 ): Promise<void> {
   for await (const part of stream) {
     trackPart(part, state);
-    if (part.type === "abort") {
-      emit({
-        type: "run-finish",
-        status: "aborted",
-        usage: completedStepUsage(state),
-      });
+    if (part.type === "finish" || part.type === "abort") {
+      emit(runFinishEvent(state));
       continue;
     }
     const event = normalizePart(part, state.stepIndex);

@@ -1,60 +1,22 @@
-import { jsonSchema, tool } from "ai";
+import { tool } from "ai";
 import { assert, it } from "vitest";
 
-import type { LoopEvent } from "../events/events";
-import { scriptedModel } from "../test-support/mock-model";
 import {
-  finishChunk,
-  streamStartChunk,
-  textChunks,
-  toolCallChunk,
-  v3Usage,
-} from "../test-support/parts";
+  echoInputSchema,
+  toolLoopFixture,
+  twoStepToolScript,
+  userMessages,
+} from "../test-support/fixtures";
+import { scriptedModel } from "../test-support/mock-model";
+import { collect } from "../test-support/streams";
 import { runLoop } from "./run";
 
-const echoInputSchema = jsonSchema<{ value: string }>({
-  type: "object",
-  properties: { value: { type: "string" } },
-  required: ["value"],
-});
-
-async function collect(events: AsyncIterable<LoopEvent>): Promise<LoopEvent[]> {
-  const all: LoopEvent[] = [];
-  for await (const event of events) {
-    all.push(event);
-  }
-  return all;
-}
-
-function twoStepScript(): ReadonlyArray<
-  ReadonlyArray<Parameters<typeof scriptedModel>[0][number][number]>
-> {
-  return [
-    [
-      streamStartChunk(),
-      toolCallChunk("call-1", "echo", { value: "hi" }),
-      finishChunk("tool-calls", v3Usage(5, 2)),
-    ],
-    [
-      streamStartChunk(),
-      ...textChunks("t1", ["done"]),
-      finishChunk("stop", v3Usage(9, 4)),
-    ],
-  ];
-}
-
 it("runs a two-step tool loop and emits tool execution events", async () => {
-  const model = scriptedModel(twoStepScript());
-  const tools = {
-    echo: tool({
-      inputSchema: echoInputSchema,
-      execute: ({ value }) => ({ echoed: value }),
-    }),
-  };
+  const { model, tools } = toolLoopFixture();
 
   const run = runLoop(
     { model, tools, instructions: "Be brief." },
-    { messages: [{ role: "user", content: "hi" }] },
+    { messages: userMessages },
   );
   const events = await collect(run.events);
 
@@ -106,7 +68,7 @@ it("runs a two-step tool loop and emits tool execution events", async () => {
 });
 
 it("reports tool execution failures as tool-end events with an error", async () => {
-  const model = scriptedModel(twoStepScript());
+  const model = scriptedModel(twoStepToolScript());
   const tools = {
     echo: tool({
       inputSchema: echoInputSchema,
@@ -116,10 +78,7 @@ it("reports tool execution failures as tool-end events with an error", async () 
     }),
   };
 
-  const run = runLoop(
-    { model, tools },
-    { messages: [{ role: "user", content: "hi" }] },
-  );
+  const run = runLoop({ model, tools }, { messages: userMessages });
   const events = await collect(run.events);
 
   const toolEnd = events.find((event) => event.type === "tool-end");
@@ -135,7 +94,7 @@ it("reports tool execution failures as tool-end events with an error", async () 
 });
 
 it("emits tool-update events for preliminary tool results", async () => {
-  const model = scriptedModel(twoStepScript());
+  const model = scriptedModel(twoStepToolScript());
   const tools = {
     echo: tool({
       inputSchema: echoInputSchema,
@@ -146,10 +105,7 @@ it("emits tool-update events for preliminary tool results", async () => {
     }),
   };
 
-  const run = runLoop(
-    { model, tools },
-    { messages: [{ role: "user", content: "hi" }] },
-  );
+  const run = runLoop({ model, tools }, { messages: userMessages });
   const events = await collect(run.events);
 
   const toolEvents = events.filter(

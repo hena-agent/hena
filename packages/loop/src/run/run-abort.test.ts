@@ -1,9 +1,9 @@
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
-import { jsonSchema, tool } from "ai";
 import { convertArrayToReadableStream, MockLanguageModelV3 } from "ai/test";
 import { assert, it } from "vitest";
 
 import type { LoopEvent } from "../events/events";
+import { echoTools, userMessages } from "../test-support/fixtures";
 import {
   finishChunk,
   streamStartChunk,
@@ -12,8 +12,6 @@ import {
 } from "../test-support/parts";
 import { createPushableStream } from "../test-support/streams";
 import { runLoop } from "./run";
-
-const userMessages = [{ role: "user", content: "hi" } as const];
 
 it("ends cleanly when aborted before any step completes", async () => {
   const pushable = createPushableStream<LanguageModelV3StreamPart>();
@@ -68,16 +66,7 @@ it("keeps completed steps when aborted mid-run", async () => {
       { stream: pushable.stream },
     ],
   });
-  const tools = {
-    echo: tool({
-      inputSchema: jsonSchema<{ value: string }>({
-        type: "object",
-        properties: { value: { type: "string" } },
-        required: ["value"],
-      }),
-      execute: ({ value }) => ({ echoed: value }),
-    }),
-  };
+  const tools = echoTools();
   const controller = new AbortController();
   controller.signal.addEventListener("abort", () => {
     pushable.error(controller.signal.reason);

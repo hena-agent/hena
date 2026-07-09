@@ -2,20 +2,11 @@ import type { LanguageModelMiddleware } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import { assert, it } from "vitest";
 
-import type { LoopEvent } from "../events/events";
+import { userMessages } from "../test-support/fixtures";
 import { scriptedModel } from "../test-support/mock-model";
 import { finishChunk, streamStartChunk, v3Usage } from "../test-support/parts";
+import { collect } from "../test-support/streams";
 import { runLoop } from "./run";
-
-const userMessages = [{ role: "user", content: "hi" } as const];
-
-async function collect(events: AsyncIterable<LoopEvent>): Promise<LoopEvent[]> {
-  const all: LoopEvent[] = [];
-  for await (const event of events) {
-    all.push(event);
-  }
-  return all;
-}
 
 it("surfaces model-reported stream errors and resolves with error status", async () => {
   const model = scriptedModel([
@@ -65,7 +56,7 @@ it("surfaces outright stream failures as error events with an error status", asy
   assert.strictEqual(last.error.message, "connection lost");
 });
 
-it("ends the event stream when agent construction fails", async () => {
+it("resolves with error status when agent construction fails", async () => {
   const middleware: LanguageModelMiddleware = {
     transformParams: async ({ params }) => {
       await Promise.resolve();
@@ -73,19 +64,19 @@ it("ends the event stream when agent construction fails", async () => {
     },
   };
 
+  // Middleware requires a resolved model instance; a model id string is a
+  // config error surfaced as an error event, never a rejection.
   const run = runLoop(
     { model: "provider/some-model", middleware },
     { messages: userMessages },
   );
-  const [events, settled] = await Promise.all([
-    collect(run.events),
-    run.result.then(
-      () => "resolved" as const,
-      (error: unknown) => error,
-    ),
-  ]);
+  const [events, result] = await Promise.all([collect(run.events), run.result]);
 
-  assert.ok(settled instanceof TypeError);
+  assert.strictEqual(result.status, "error");
+  assert.strictEqual(result.finishReason, undefined);
+  assert.deepStrictEqual(result.steps, []);
   const last = events.at(-1);
   assert.ok(last?.type === "error");
+  assert.ok(last.error instanceof TypeError);
+  assert.match(last.error.message, /resolved model instance/);
 });

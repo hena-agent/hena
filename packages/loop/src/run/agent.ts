@@ -9,7 +9,6 @@ import type {
 import { ToolLoopAgent, wrapLanguageModel } from "ai";
 
 import type { LoopConfig } from "./config";
-import type { RunState } from "./state";
 
 function applyMiddleware(
   model: LanguageModel,
@@ -33,8 +32,8 @@ function applyMiddleware(
  */
 export function buildAgent<TOOLS extends ToolSet>(
   config: LoopConfig<TOOLS>,
-  state: RunState<TOOLS>,
   prepareStep: PrepareStepFunction<TOOLS>,
+  recordStep: (step: StepResult<TOOLS>) => void,
 ): ToolLoopAgent<never, TOOLS> {
   const { middleware, onStepEnd, ...settings } = config;
   const agentSettings = {
@@ -42,8 +41,8 @@ export function buildAgent<TOOLS extends ToolSet>(
     model: applyMiddleware(config.model, middleware),
     prepareStep,
     onStepEnd: async (step: StepResult<TOOLS>): Promise<void> => {
-      state.steps.push(step);
-      await Promise.resolve(onStepEnd?.(step));
+      recordStep(step);
+      await onStepEnd?.(step);
     },
   };
   // `ToolsContextParameter<TOOLS>` is a conditional type that cannot resolve

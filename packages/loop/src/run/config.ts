@@ -32,7 +32,11 @@ export interface LoopRunOptions {
 
 /** Handle for an in-flight loop run. */
 export interface LoopRun<TOOLS extends ToolSet = ToolSet> {
-  /** Normalized loop events; single-consumer. */
+  /**
+   * Normalized loop events; single-consumer. The run never waits for the
+   * consumer: events buffer without backpressure and a slow (or cancelled)
+   * consumer never disturbs the run itself.
+   */
   readonly events: AsyncIterableStream<LoopEvent>;
   /**
    * Resolves when the run ends (including aborted and failed runs); never

@@ -2,13 +2,8 @@ import type { TextStreamPart, ToolSet } from "ai";
 
 import type { LoopEvent } from "./events";
 
-/**
- * Maps text / reasoning / streamed tool-input parts onto part events.
- * Deliberately ignored kinds (no loop-level representation yet): `file`,
- * `reasoning-file`, `source`, `raw`, `custom`, `tool-output-denied`, and
- * tool-approval request/response parts.
- */
-function normalizeContentPart<TOOLS extends ToolSet>(
+/** Maps text / reasoning / streamed tool-input parts onto part events. */
+export function normalizeContentPart<TOOLS extends ToolSet>(
   part: TextStreamPart<TOOLS>,
 ): LoopEvent | undefined {
   switch (part.type) {
@@ -84,6 +79,6 @@ export function normalizeToolPart<TOOLS extends ToolSet>(
         result: { error: part.error },
       };
     default:
-      return normalizeContentPart(part);
+      return undefined;
   }
 }

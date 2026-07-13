@@ -1,4 +1,5 @@
 import type { LanguageModelV3StreamPart } from "@ai-sdk/provider";
+import type { LanguageModelMiddleware } from "ai";
 import { convertArrayToReadableStream, MockLanguageModelV3 } from "ai/test";
 import { assert, it } from "vitest";
 
@@ -10,8 +11,35 @@ import {
   toolCallChunk,
   v3Usage,
 } from "../test-support/parts";
-import { createPushableStream } from "../test-support/streams";
+import { collect, createPushableStream } from "../test-support/streams";
 import { runLoop } from "./run";
+
+it("treats failures after a preemptive abort as aborted", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const middleware: LanguageModelMiddleware = {
+    transformParams: async ({ params }) => {
+      await Promise.resolve();
+      return params;
+    },
+  };
+
+  // Middleware with a model id fails during setup, after the abort has fired.
+  const run = runLoop(
+    { model: "provider/some-model", middleware },
+    { messages: userMessages, abortSignal: controller.signal },
+  );
+  const [events, result] = await Promise.all([collect(run.events), run.result]);
+
+  assert.strictEqual(result.status, "aborted");
+  assert.strictEqual(
+    events.find((event) => event.type === "error"),
+    undefined,
+  );
+  const last = events.at(-1);
+  assert.ok(last?.type === "run-finish");
+  assert.strictEqual(last.status, "aborted");
+});
 
 it("ends cleanly when aborted before any step completes", async () => {
   const pushable = createPushableStream<LanguageModelV3StreamPart>();

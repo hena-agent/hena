@@ -54,6 +54,26 @@ it("keeps error status even when the stream later finishes normally", async () =
   assert.strictEqual(last.status, "error");
 });
 
+it("reports error status when the stream finishes with an error reason but no error part", async () => {
+  const model = scriptedModel([
+    [streamStartChunk(), finishChunk("error", v3Usage(1, 0))],
+  ]);
+
+  const run = runLoop({ model }, { messages: userMessages });
+  const [events, result] = await Promise.all([collect(run.events), run.result]);
+
+  assert.strictEqual(result.status, "error");
+  assert.strictEqual(result.finishReason, "error");
+  assert.strictEqual(
+    events.find((event) => event.type === "error"),
+    undefined,
+  );
+  const last = events.at(-1);
+  assert.ok(last?.type === "run-finish");
+  assert.strictEqual(last.status, "error");
+  assert.strictEqual(last.finishReason, "error");
+});
+
 it("surfaces outright stream failures as error events with an error status", async () => {
   const model = new MockLanguageModelV3({
     doStream: () => {

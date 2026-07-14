@@ -36,8 +36,8 @@ jobs:
     needs: ci
     uses: ./.github/workflows/_opencode-review.yml
     with:
-      model: openai/gpt-5.5
-      variant: xhigh
+      model: openai/gpt-5.6-sol
+      variant: high
       app-client-id: ${{ vars.GPT_REVIEWER_CLIENT_ID }}
       prompt: |
         Use the `thermo-nuclear-code-quality-review` skill to review it.

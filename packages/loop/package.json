@@ -16,12 +16,12 @@
     "dist"
   ],
   "scripts": {
-    "build": "bun run clean:dist && tsgo -p tsconfig.build.json && bun build ./src/index.ts --outdir ./dist --target bun --format esm --packages external --sourcemap=external",
+    "build": "bun run clean:dist && tsc -p tsconfig.build.json && bun build ./src/index.ts --outdir ./dist --target bun --format esm --packages external --sourcemap=external",
     "clean": "rm -rf dist coverage .tsbuildinfo",
     "clean:dist": "rm -rf dist",
     "test": "bun --bun vitest run",
     "test:coverage": "bun --bun vitest run --coverage",
-    "typecheck": "tsgo --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "ai": "catalog:"

@@ -1,5 +1,5 @@
 {
-  "name": "@hena-dev/core",
+  "name": "@hena-dev/loop",
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
@@ -23,7 +23,11 @@
     "test:coverage": "bun --bun vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "ai": "catalog:"
+  },
   "devDependencies": {
+    "@ai-sdk/provider": "4.0.3",
     "vitest": "catalog:"
   }
 }

@@ -1,11 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip/schema.json",
   "workspaces": {
+    "packages/ai": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.ts"]
+    },
     "packages/client": {
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     },
-    "packages/core": {
+    "packages/loop": {
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     },

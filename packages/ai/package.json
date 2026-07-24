@@ -1,5 +1,5 @@
 {
-  "name": "@hena-dev/core",
+  "name": "@hena-dev/ai",
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",
@@ -23,7 +23,16 @@
     "test:coverage": "bun --bun vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.19",
+    "@ai-sdk/google": "4.0.23",
+    "@ai-sdk/openai": "4.0.20",
+    "@ai-sdk/openai-compatible": "3.0.14",
+    "@ai-sdk/provider": "4.0.3",
+    "ai": "catalog:"
+  },
   "devDependencies": {
+    "@hena-dev/loop": "workspace:*",
     "vitest": "catalog:"
   }
 }

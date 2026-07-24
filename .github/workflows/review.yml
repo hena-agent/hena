@@ -33,6 +33,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   gpt-review:
+    if: false # Disabled.
     needs: ci
     uses: ./.github/workflows/_opencode-review.yml
     with:

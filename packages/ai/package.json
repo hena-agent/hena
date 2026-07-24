@@ -32,7 +32,6 @@
     "ai": "catalog:"
   },
   "devDependencies": {
-    "@hena-dev/loop": "workspace:*",
     "vitest": "catalog:"
   }
 }

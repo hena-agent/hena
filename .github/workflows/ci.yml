@@ -32,10 +32,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Single source of truth: the root `ci` script runs build, biome,
-      # oxlint, typecheck, test coverage (100% thresholds), and knip. Build
-      # runs first so workspace packages can resolve each other's `dist`
-      # output during lint and typecheck. Keep the check list in
-      # package.json, not here, to avoid drift.
+      # Single source of truth: the root `ci` script runs biome, oxlint,
+      # typecheck, build, test coverage (100% thresholds), and knip. Keep the
+      # check list in package.json, not here, to avoid drift.
       - name: Run CI checks
         run: bun run ci

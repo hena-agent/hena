@@ -1,5 +1,4 @@
-import { runLoop } from "@hena-dev/loop";
-import { jsonSchema, tool } from "ai";
+import { jsonSchema, stepCountIs, streamText, tool } from "ai";
 import { assert, it } from "vitest";
 
 import { defaultModel, languageModel } from "./registry";
@@ -22,14 +21,12 @@ it.skipIf(skip)(
   async () => {
     const model = languageModel(resolveModelId());
 
-    const result = await runLoop(
-      { model },
-      {
-        messages: [
-          { role: "user", content: 'Reply with the single word "pong".' },
-        ],
-      },
-    );
+    const result = streamText({
+      model,
+      messages: [
+        { role: "user", content: 'Reply with the single word "pong".' },
+      ],
+    });
 
     assert.ok((await result.text).toLowerCase().includes("pong"));
   },
@@ -50,18 +47,18 @@ it.skipIf(skip)(
       execute: ({ a, b }) => a + b,
     });
 
-    const result = await runLoop(
-      { model, tools: { add } },
-      {
-        messages: [
-          {
-            role: "user",
-            content:
-              "Use the add tool to compute 12 + 30, then reply with only the final number.",
-          },
-        ],
-      },
-    );
+    const result = streamText({
+      model,
+      tools: { add },
+      stopWhen: stepCountIs(5),
+      messages: [
+        {
+          role: "user",
+          content:
+            "Use the add tool to compute 12 + 30, then reply with only the final number.",
+        },
+      ],
+    });
     const [text, steps] = [await result.text, await result.steps];
 
     assert.ok(steps.length >= 2, "expected a tool call and a follow-up step");

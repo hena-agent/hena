@@ -5,18 +5,6 @@ import type {
   ToolSet,
 } from "ai";
 
-/**
- * A queue of messages to inject into a running tool loop.
- *
- * Queued messages are delivered on the next step boundary: they are
- * appended to that step's `messages` and made visible to the loop's
- * `prepareStep` (if any) before it runs, then the queue is drained.
- *
- * If your `prepareStep` overrides `messages` with a value that isn't
- * derived from the `messages` it was given, the queued messages for that
- * step are not re-added on top of the override — read from the provided
- * `messages` (or don't override `messages`) to keep steered content.
- */
 export type SteeringQueue = {
   push: (message: ModelMessage | string) => void;
   drain: () => ModelMessage[];
@@ -64,9 +52,6 @@ export function composeSteeredPrepareStep<TOOLS extends ToolSet>(
     );
     const userOverrodeMessages = userStepOverrides?.messages !== undefined;
 
-    // `userStepOverrides` already saw the steered messages above. If it
-    // sets its own `messages`, that's an authoritative decision — we don't
-    // force the drained queue back in behind the caller's back.
     if (userOverrodeMessages || queuedMessages.length === 0) {
       return userStepOverrides;
     }

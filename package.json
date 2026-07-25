@@ -7,7 +7,8 @@
   "packageManager": "bun@1.3.14",
   "workspaces": {
     "packages": [
-      "packages/*"
+      "packages/*",
+      "packages/extensions/*"
     ],
     "catalog": {
       "ai": "7.0.35",

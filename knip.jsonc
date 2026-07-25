@@ -1,27 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip/schema.json",
   "workspaces": {
-    "packages/ai": {
+    "packages/*": {
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     },
-    "packages/client": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "packages/loop": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "packages/extensions": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "packages/hena": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "packages/web-ui": {
+    "packages/extensions/*": {
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     }

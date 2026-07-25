@@ -1,6 +1,12 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "./tsconfig.base.json",
-  "include": ["packages/*/src/**/*.ts", "packages/extensions/*/src/**/*.ts"],
-  "exclude": ["**/dist", "**/coverage"]
+  "files": [],
+  "references": [
+    { "path": "./packages/ai" },
+    { "path": "./packages/client" },
+    { "path": "./packages/extensions" },
+    { "path": "./packages/hena" },
+    { "path": "./packages/loop" },
+    { "path": "./packages/web-ui" }
+  ]
 }

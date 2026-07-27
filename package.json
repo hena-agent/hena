@@ -1,5 +1,5 @@
 {
-  "name": "hena",
+  "name": "hena-monorepo",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,8 @@
   "packageManager": "bun@1.3.14",
   "workspaces": {
     "packages": [
-      "packages/*"
+      "packages/*",
+      "packages/extensions/*"
     ],
     "catalog": {
       "ai": "7.0.35",

@@ -1,5 +1,5 @@
 {
-  "name": "@hena-dev/extensions",
+  "name": "@hena-dev/server",
   "version": "0.0.0",
   "type": "module",
   "license": "MIT",

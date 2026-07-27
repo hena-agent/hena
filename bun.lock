@@ -16,6 +16,13 @@
         "vitest": "catalog:",
       },
     },
+    "packages/agent": {
+      "name": "@hena-dev/agent",
+      "version": "0.0.0",
+      "devDependencies": {
+        "vitest": "catalog:",
+      },
+    },
     "packages/ai": {
       "name": "@hena-dev/ai",
       "version": "0.0.0",
@@ -31,6 +38,23 @@
         "vitest": "catalog:",
       },
     },
+    "packages/app": {
+      "name": "@hena-dev/app",
+      "version": "0.0.0",
+      "devDependencies": {
+        "vitest": "catalog:",
+      },
+    },
+    "packages/cli": {
+      "name": "hena",
+      "version": "0.0.0",
+      "bin": {
+        "hena": "./dist/index.js",
+      },
+      "devDependencies": {
+        "vitest": "catalog:",
+      },
+    },
     "packages/client": {
       "name": "@hena-dev/client",
       "version": "0.0.0",
@@ -38,19 +62,30 @@
         "vitest": "catalog:",
       },
     },
-    "packages/extensions": {
-      "name": "@hena-dev/extensions",
+    "packages/db": {
+      "name": "@hena-dev/db",
       "version": "0.0.0",
       "devDependencies": {
         "vitest": "catalog:",
       },
     },
-    "packages/hena": {
-      "name": "@hena-dev/hena",
+    "packages/desktop": {
+      "name": "@hena-dev/desktop",
       "version": "0.0.0",
-      "bin": {
-        "hena": "./dist/index.js",
+      "devDependencies": {
+        "vitest": "catalog:",
       },
+    },
+    "packages/extensions/external": {
+      "name": "@hena-dev/extensions-external",
+      "version": "0.0.0",
+      "devDependencies": {
+        "vitest": "catalog:",
+      },
+    },
+    "packages/extensions/internal": {
+      "name": "@hena-dev/extensions-internal",
+      "version": "0.0.0",
       "devDependencies": {
         "vitest": "catalog:",
       },
@@ -66,8 +101,15 @@
         "vitest": "catalog:",
       },
     },
-    "packages/web-ui": {
-      "name": "@hena-dev/web-ui",
+    "packages/server": {
+      "name": "@hena-dev/server",
+      "version": "0.0.0",
+      "devDependencies": {
+        "vitest": "catalog:",
+      },
+    },
+    "packages/web": {
+      "name": "@hena-dev/web",
       "version": "0.0.0",
       "devDependencies": {
         "vitest": "catalog:",
@@ -149,17 +191,27 @@
 
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@1.2.2", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA=="],
 
+    "@hena-dev/agent": ["@hena-dev/agent@workspace:packages/agent"],
+
     "@hena-dev/ai": ["@hena-dev/ai@workspace:packages/ai"],
+
+    "@hena-dev/app": ["@hena-dev/app@workspace:packages/app"],
 
     "@hena-dev/client": ["@hena-dev/client@workspace:packages/client"],
 
-    "@hena-dev/extensions": ["@hena-dev/extensions@workspace:packages/extensions"],
+    "@hena-dev/db": ["@hena-dev/db@workspace:packages/db"],
 
-    "@hena-dev/hena": ["@hena-dev/hena@workspace:packages/hena"],
+    "@hena-dev/desktop": ["@hena-dev/desktop@workspace:packages/desktop"],
+
+    "@hena-dev/extensions-external": ["@hena-dev/extensions-external@workspace:packages/extensions/external"],
+
+    "@hena-dev/extensions-internal": ["@hena-dev/extensions-internal@workspace:packages/extensions/internal"],
 
     "@hena-dev/loop": ["@hena-dev/loop@workspace:packages/loop"],
 
-    "@hena-dev/web-ui": ["@hena-dev/web-ui@workspace:packages/web-ui"],
+    "@hena-dev/server": ["@hena-dev/server@workspace:packages/server"],
+
+    "@hena-dev/web": ["@hena-dev/web@workspace:packages/web"],
 
     "@istanbuljs/schema": ["@istanbuljs/schema@0.1.6", "", {}, "sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw=="],
 
@@ -468,6 +520,8 @@
     "get-tsconfig": ["get-tsconfig@4.14.0", "", { "dependencies": { "resolve-pkg-maps": "^1.0.0" } }, "sha512-yTb+8DXzDREzgvYmh6s9vHsSVCHeC0G3PI5bEXNBHtmshPnO+S5O7qgLEOn0I5QvMy6kpZN8K1NKGyilLb93wA=="],
 
     "has-flag": ["has-flag@4.0.0", "", {}, "sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ=="],
+
+    "hena": ["hena@workspace:packages/cli"],
 
     "html-escaper": ["html-escaper@2.0.2", "", {}, "sha512-H2iMtd0I4Mt5eYiapRdIDjp+XzelXQ0tFE4JS7YFwFevXXMmOp9myNrUvCg0D6ws8iqkRPBfKHgbwig1SmlLfg=="],
 
